@@ -1,0 +1,64 @@
+    <!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8"/>
+    <title>IRIS flowers</title>
+</head>
+<body>
+<h1>IRIS flowers Predictor</h1>
+<p>Enter the 4 feature values and click Predict. The form will call the REST API at
+    <code>/api/ris-cls-api</code>.</p>
+<div style="font-size: large; color: blue">
+    Tip: Example row from a training script: [5, 4.4, 2, 1, 0.2]
+</div>
+
+<form id="predictForm">
+    <div>
+        <div><label>sepal length: <input type="number" step="any" name="f1" required></label></div>
+        <div><label>sepal width: <input type="number" step="any" name="f2" required></label></div>
+        <div><label>petal length: <input type="number" step="any" name="f3" required></label></div>
+        <div><label>petal width: <input type="number" step="any" name="f4" required></label></div>
+    </div>
+    <button type="submit">Predict</button>
+</form>
+
+<div style="color: blue; font-size: xx-large " id="result"></div>
+<div style="color: red" id="error"></div>
+
+
+<script>
+    const form = document.getElementById('predictForm');
+    const resultEl = document.getElementById('result');
+    const errorEl = document.getElementById('error');
+
+    form.addEventListener('submit', async (e) => {
+        e.preventDefault();
+        resultEl.textContent = '';
+        errorEl.textContent = '';
+
+        const data = new FormData(form);
+        const features = [];
+        for (let i = 1; i <= 4; i++) {
+            const v = data.get('f' + i);
+            features.push(v === '' ? null : Number(v));
+        }
+
+        try {
+            const resp = await fetch('/api/iris-cls-api', {
+                method: 'POST',
+                headers: {'Content-Type': 'application/json'},
+                body: JSON.stringify({features})
+            });
+            const json = await resp.json();
+            if (!resp.ok) {
+                errorEl.textContent = json.error || 'Request failed';
+                return;
+            }
+            resultEl.textContent = 'Prediction: ' + json.prediction;
+        } catch (err) {
+            errorEl.textContent = 'Network or server error: ' + err.message;
+        }
+    });
+</script>
+</body>
+</html>
